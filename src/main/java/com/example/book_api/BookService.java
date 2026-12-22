@@ -1,5 +1,4 @@
 package com.example.book_api;
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -8,29 +7,20 @@ import org.springframework.stereotype.Service;
 public class BookService {
     private final BookRepository bookRepository;
 
-    private Book findBookById(int id){
-        for (Book book : books){
-            if (book.getId() == id){
-                return book;
-            }
-        }
-        return null;
+    public BookService(BookRepository bookRepository){
+        this.bookRepository = bookRepository;
     }
-    private int nextId = 4;
 
     public List<Book> getBooks(){
-        return books;
+        return bookRepository.findAll();
     }
 
     public Book addBook ( Book book ) {
-        book.setId(nextId);
-        nextId++;
-        books.add(book);
-        return book;
+        return bookRepository.save(book);
     }
 
     public Book getBookById(int id) {
-        Book book = findBookById(id);
+        Book book = bookRepository.findById(id).orElse(null);
 
         if ( book == null) {
             throw new BookNotFoundException(id);
@@ -39,7 +29,7 @@ public class BookService {
     }
 
     public Book updateBook ( int id, Book updatedBook){
-        Book existingBook = findBookById(id);
+        Book existingBook = bookRepository.findById(id).orElse(null);
 
         if (existingBook == null){
             throw new BookNotFoundException(id);
@@ -47,25 +37,24 @@ public class BookService {
 
         updatedBook.setId(existingBook.getId());
 
-        int index = books.indexOf(existingBook);
-        books.set(index, updatedBook);
-        return updatedBook;
+        
+        return bookRepository.save(updatedBook);
     }
 
     public Book deleteBook (int id) {
-        Book existingBook = findBookById(id);
+        Book existingBook = bookRepository.findById(id).orElse(null);
 
         if (existingBook == null){
             throw new BookNotFoundException(id);
         }
-        books.remove(existingBook);
+        bookRepository.delete(existingBook);
 
         return existingBook;
     }
 
     public Book updatedBookPartially( int id, Book updatedBook){
             
-            Book existingBook = findBookById(id);
+            Book existingBook = bookRepository.findById(id).orElse(null);
 
             if (existingBook == null){
                 throw new BookNotFoundException(id);
@@ -79,7 +68,7 @@ public class BookService {
                 existingBook.setAthour(updatedBook.getAuthor());
             }
 
-            return existingBook;
+            return bookRepository.save(existingBook);
     }
 
 
