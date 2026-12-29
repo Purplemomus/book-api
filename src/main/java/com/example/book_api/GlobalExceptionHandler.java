@@ -17,6 +17,8 @@ public class GlobalExceptionHandler {
         return ex.getMessage();
     }
 
+
+    
     @ExceptionHandler (MethodArgumentNotValidException.class)
     @ResponseStatus (HttpStatus.BAD_REQUEST)
 
